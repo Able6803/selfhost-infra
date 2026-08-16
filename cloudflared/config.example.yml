@@ -1,0 +1,19 @@
+# Cloudflare tunnel template — replace placeholders before use
+
+tunnel: <TUNNEL_ID>
+credentials-file: /home/ubuntu/.cloudflared/<TUNNEL_ID>.json
+
+ingress:
+  - hostname: read.example.tld
+    service: http://127.0.0.1:5083
+    originRequest:
+      noTLSVerify: true
+  - hostname: tv.example.tld
+    service: http://127.0.0.1:8096
+    originRequest:
+      noTLSVerify: true
+  - hostname: shelf.example.tld
+    service: http://127.0.0.1:8084
+    originRequest:
+      noTLSVerify: true
+  - service: http_status:404

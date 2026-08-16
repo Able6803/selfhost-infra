@@ -1,0 +1,59 @@
+services:
+  shelfmark:
+    image: ghcr.io/calibrain/shelfmark:latest
+    container_name: shelfmark
+    restart: unless-stopped
+    environment:
+      PUID: 1000
+      PGID: 1000
+      TZ: UTC
+      FLASK_PORT: 8084
+      INGEST_DIR: /books/ingest
+      SEARCH_MODE: universal
+    volumes:
+      - /home/ubuntu/.easynews/shelfmark/config:/config:rw
+      - /home/ubuntu/.easynews/shelfmark/books:/books:rw
+    ports:
+      - "127.0.0.1:8084:8084"
+
+  kavita:
+    image: lscr.io/linuxserver/kavita:latest
+    container_name: kavita
+    restart: unless-stopped
+    environment:
+      PUID: 1000
+      PGID: 1000
+      TZ: UTC
+    volumes:
+      - /home/ubuntu/.easynews/kavita/config:/config:rw
+      - /home/ubuntu/.easynews/kavita/books:/books:ro
+      - /home/ubuntu/.easynews/shelfmark/books:/shelfmark-ingest:ro
+    ports:
+      - "127.0.0.1:5083:5000"
+    shm_size: "64m"
+
+  jellyfin:
+    image: jellyfin/jellyfin:latest
+    container_name: jellyfin
+    restart: unless-stopped
+    environment:
+      JELLYFIN_DATA_DIR: /config
+      JELLYFIN_CACHE_DIR: /cache
+      JELLYFIN_CONFIG_DIR: /config/config
+      JELLYFIN_LOG_DIR: /config/log
+      JELLYFIN_WEB_DIR: /jellyfin/jellyfin-web
+      JELLYFIN_FFMPEG: /usr/lib/jellyfin-ffmpeg/ffmpeg
+      XDG_CACHE_HOME: /cache
+      HEALTHCHECK_URL: http://localhost:8096/health
+    volumes:
+      - /home/ubuntu/.easynews/jellyfin/config:/config:rw
+      - /home/ubuntu/.easynews/jellyfin/cache:/cache:rw
+    ports:
+      - "127.0.0.1:8096:8096"
+    shm_size: "64m"
+    healthcheck:
+      test: ["CMD-SHELL", "curl --noproxy 'localhost' -Lk -fsS \"${HEALTHCHECK_URL}\" || exit 1"]
+      interval: 30s
+      timeout: 30s
+      start_period: 10s
+      retries: 3

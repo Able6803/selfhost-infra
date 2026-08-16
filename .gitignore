@@ -1,0 +1,4 @@
+*.json
+!cloudflared/*.yml
+cert.pem
+.env
